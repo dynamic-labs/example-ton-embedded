@@ -1,36 +1,122 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dynamic WaaS TON Wallet Example
+
+A demo application showcasing [Dynamic](https://dynamic.xyz) Wallet-as-a-Service (WaaS) integration with TON blockchain. This example demonstrates how to create embedded TON wallets, send transactions, transfer Jettons, and generate TON Connect proofs.
+
+![Dynamic SDK](https://img.shields.io/badge/Dynamic-4.54.0-6366f1)
+![TON](https://img.shields.io/badge/TON-Blockchain-0098EA)
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+
+- A [Dynamic](https://app.dynamic.xyz) account with:
+  - [Embedded Wallets enabled](https://www.dynamic.xyz/docs/wallets/embedded-wallets/mpc/setup) with TON chain selected
+  - TON wallet connectors configured
+
+### Installation
+
+```bash
+npm install
+```
+
+### Environment Variables
+
+Create a `.env.local` file in the root directory:
+
+```env
+# Required: Your Dynamic environment ID
+NEXT_PUBLIC_DYNAMIC_ENVIRONMENT_ID=your-environment-id
+
+# Optional: Custom Dynamic API base URL
+# NEXT_PUBLIC_DYNAMIC_API_BASE_URL=https://app.dynamic.xyz/api/v0
+
+# Optional: Custom TON RPC endpoint
+# NEXT_PUBLIC_TON_RPC_URL=https://toncenter.com/api/v2/jsonRPC?api_key=YOUR_API_KEY
+```
+
+### Running the App
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Key Implementation Details
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Dynamic SDK Setup
 
-## Learn More
+The Dynamic SDK is configured with TON wallet connectors in `providers.tsx`:
 
-To learn more about Next.js, take a look at the following resources:
+```tsx
+import { DynamicContextProvider } from '@dynamic-labs/sdk-react-core';
+import { TonWalletConnectors } from '@dynamic-labs/ton';
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+<DynamicContextProvider
+  settings={{
+    environmentId: process.env.NEXT_PUBLIC_DYNAMIC_ENVIRONMENT_ID!,
+    walletConnectors: [TonWalletConnectors],
+  }}
+>
+  {children}
+</DynamicContextProvider>
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Creating Embedded Wallets
 
-## Deploy on Vercel
+```tsx
+import { useDynamicWaas } from '@dynamic-labs/sdk-react-core';
+import { ChainEnum } from '@dynamic-labs/sdk-api-core';
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+const { createWalletAccount } = useDynamicWaas();
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+await createWalletAccount([ChainEnum.Ton]);
+```
+
+### Sending TON
+
+```tsx
+import { isTonWallet } from '@dynamic-labs/ton';
+
+if (isTonWallet(primaryWallet)) {
+  const txHash = await primaryWallet.sendBalance({
+    amount: '0.1',
+    toAddress: 'UQ...',
+  });
+}
+```
+
+### Sending Jettons
+
+```tsx
+if (isTonWallet(primaryWallet)) {
+  const txHash = await primaryWallet.sendJetton({
+    jettonMasterAddress: 'EQ...', // Jetton contract address
+    recipientAddress: 'UQ...',
+    jettonAmount: BigInt(1000000), // Amount in smallest units
+    forwardTonAmount: BigInt(50000000), // 0.05 TON for gas
+    forwardPayload: 'optional memo',
+  });
+}
+```
+
+### Generating TON Connect Proof
+
+```tsx
+if (isTonWallet(primaryWallet)) {
+  const proof = await primaryWallet.generateTonConnectProof('your-challenge-payload');
+  // Send proof to your backend for verification
+}
+```
+
+## Documentation
+
+- [Dynamic TON Documentation](https://www.dynamic.xyz/docs/wallets/using-wallets/ton/overview)
+- [Send TON Guide](https://www.dynamic.xyz/docs/wallets/using-wallets/ton/send-ton)
+- [Send Jettons Guide](https://www.dynamic.xyz/docs/wallets/using-wallets/ton/send-jettons)
+- [TON Connect Proof Guide](https://www.dynamic.xyz/docs/wallets/using-wallets/ton/generate-ton-connect-proof)
+
+## License
+
+MIT
