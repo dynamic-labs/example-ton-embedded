@@ -12,7 +12,8 @@ A demo application showcasing [Dynamic](https://dynamic.xyz) Wallet-as-a-Service
 - Node.js 18+
 - A [Dynamic](https://app.dynamic.xyz) account with:
   - [Embedded Wallets enabled](https://www.dynamic.xyz/docs/wallets/embedded-wallets/mpc/setup) with TON chain selected
-  - TON wallet connectors configured
+  - [Wallet connectors](https://www.dynamic.xyz/docs/chains/enabling-chains) configured for TON
+- (Recommended) A [TON Center API key](https://docs.ton.org/ecosystem/api/toncenter/get-api-key) to avoid rate limiting (HTTP 429 errors)
 
 ### Installation
 
@@ -31,9 +32,13 @@ NEXT_PUBLIC_DYNAMIC_ENVIRONMENT_ID=your-environment-id
 # Optional: Custom Dynamic API base URL
 # NEXT_PUBLIC_DYNAMIC_API_BASE_URL=https://app.dynamic.xyz/api/v0
 
-# Optional: Custom TON RPC endpoint
+# Recommended: TON Center RPC with API key
 # NEXT_PUBLIC_TON_RPC_URL=https://toncenter.com/api/v2/jsonRPC?api_key=YOUR_API_KEY
 ```
+
+> **Note:** Without a TON Center API key, you may encounter HTTP 429 rate limit errors. Get a free API key via the [@tonapibot](https://t.me/tonapibot) Telegram bot. Once obtained, configure it in:
+> - **Dynamic Dashboard** — Add it to your TON chain configuration in the Chains & Networks settings
+> - **Environment variable** — Set `NEXT_PUBLIC_TON_RPC_URL` above for balance fetching in this app
 
 ### Running the App
 
